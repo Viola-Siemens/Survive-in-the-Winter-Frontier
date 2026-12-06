@@ -31,7 +31,7 @@ public class TacButton extends Button {
 	 * @param screen 背包界面喵~
 	 */
 	public TacButton(BackpackScreen screen) {
-		super(screen, 16, 73 + screen.visibleRows * 18, 18, 18);
+		super(screen, screen.getWidthAdditions() + 129, screen.getMiddleBar(), 18, 18);
 	}
 
 	@Override

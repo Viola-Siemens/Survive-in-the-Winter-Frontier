@@ -34,10 +34,8 @@ public record TravelersBackpackTacContainer(BackpackWrapper backpackWrapper, int
 	@Override
 	public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
 		return switch(this.screenId) {
-			case Reference.ITEM_SCREEN_ID, Reference.WEARABLE_SCREEN_ID ->
-					new TravelersBackpackItemTacMenu(id, inventory, this.backpackWrapper);
-			case Reference.BLOCK_ENTITY_SCREEN_ID ->
-					new TravelersBackpackBlockEntityTacMenu(id, inventory, this.backpackWrapper);
+			case Reference.ITEM_SCREEN_ID, Reference.WEARABLE_SCREEN_ID -> new TravelersBackpackItemTacMenu(id, inventory, this.backpackWrapper);
+			case Reference.BLOCK_ENTITY_SCREEN_ID -> new TravelersBackpackBlockEntityTacMenu(id, inventory, this.backpackWrapper);
 			default -> throw new IllegalStateException("Unknown Screen ID: " + this.screenId);
 		};
 	}

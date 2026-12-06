@@ -41,6 +41,16 @@ public class TravelersBackpackItemTacMenu extends AbstractTravelersBackpackTacMe
 		super(MISCTWFMenuTypes.TRAVELERS_BACKPACK_ITEM_TAC_SLOT_MENU.get(), id, inventory, wrapper);
 	}
 
+	/**
+	 * 客户端按「界面 ID + 槽位索引」重建背包状态喵~
+	 *
+	 * <p>这里只负责还原 {@link BackpackWrapper}，使用者登记由
+	 * {@link AbstractTravelersBackpackTacMenu} 的构造函数统一完成喵~</p>
+	 *
+	 * @param inventory 玩家物品栏喵~
+	 * @param data      服务端写入的附加数据喵~
+	 * @return 背包状态喵~
+	 */
 	private static BackpackWrapper decode(Inventory inventory, RegistryFriendlyByteBuf data) {
 		Player player = inventory.player;
 		int screenId = data.readInt();
@@ -48,7 +58,6 @@ public class TravelersBackpackItemTacMenu extends AbstractTravelersBackpackTacMe
 		if(screenId == Reference.WEARABLE_SCREEN_ID) {
 			BackpackWrapper worn = AttachmentUtils.getBackpackWrapper(player);
 			if(worn != null) {
-				worn.addUser(player);
 				return worn;
 			}
 		}
@@ -56,8 +65,6 @@ public class TravelersBackpackItemTacMenu extends AbstractTravelersBackpackTacMe
 		if(!(stack.getItem() instanceof TravelersBackpackItem)) {
 			stack = AttachmentUtils.getWearingBackpack(player);
 		}
-		BackpackWrapper wrapper = new BackpackWrapper(stack, screenId, player, player.level(), index);
-		wrapper.addUser(player);
-		return wrapper;
+		return new BackpackWrapper(stack, screenId, player, player.level(), index);
 	}
 }

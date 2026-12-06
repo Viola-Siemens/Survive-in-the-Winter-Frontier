@@ -2,6 +2,7 @@ package com.hexagram2021.misc_twf_adventure.client.screen;
 
 import com.hexagram2021.misc_twf_adventure.common.menu.AbstractTravelersBackpackTacMenu;
 import com.hexagram2021.misc_twf_adventure.common.network.ServerboundOpenTacBackpackPacket;
+import com.tiviacz.travelersbackpack.inventory.menu.slot.DisabledSlot;
 import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,6 +12,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -36,6 +38,9 @@ public class TravelersBackpackTacScreen extends AbstractContainerScreen<Abstract
 	private static final int BACK_BUTTON_WIDTH = 18;
 	private static final int BACK_BUTTON_HEIGHT = 18;
 
+	/** 被禁用的背包本体槽位遮罩颜色喵~ */
+	private static final int DISABLED_SLOT_COLOR = 0x88686868;
+
 	private final byte screenId;
 
 	/**
@@ -55,7 +60,30 @@ public class TravelersBackpackTacScreen extends AbstractContainerScreen<Abstract
 	@Override
 	public void render(GuiGraphics transform, int mouseX, int mouseY, float partialTicks) {
 		super.render(transform, mouseX, mouseY, partialTicks);
+		this.renderLockedBackpackSlot(transform);
 		this.renderTooltip(transform, mouseX, mouseY);
+	}
+
+	/**
+	 * 绘制被禁用的背包本体槽位遮罩喵~
+	 *
+	 * <p>物品形态的背包在自身界面打开期间不允许被挪动，这里沿用旅行背包主界面的做法，
+	 * 给该槽位铺一层半透明遮罩，避免玩家以为槽位失效喵~</p>
+	 *
+	 * @param transform 绘制上下文喵~
+	 */
+	private void renderLockedBackpackSlot(GuiGraphics transform) {
+		int disabledSlotIndex = this.menu.disabledSlotIndex;
+		if(disabledSlotIndex < 0 || disabledSlotIndex >= this.menu.slots.size()) {
+			return;
+		}
+		Slot slot = this.menu.getSlot(disabledSlotIndex);
+		if(!(slot instanceof DisabledSlot)) {
+			return;
+		}
+		int x = this.leftPos + slot.x;
+		int y = this.topPos + slot.y;
+		transform.fill(x, y, x + 16, y + 16, DISABLED_SLOT_COLOR);
 	}
 
 	@Override

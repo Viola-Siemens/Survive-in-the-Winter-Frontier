@@ -32,7 +32,7 @@ public record TravelersBackpackTacData(boolean upgradedToTac, List<ItemStack> am
 	 */
 	public static final Codec<TravelersBackpackTacData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.BOOL.fieldOf("upgraded_to_tac").forGetter(TravelersBackpackTacData::upgradedToTac),
-			ItemStack.CODEC.listOf().fieldOf("ammo_inventory").forGetter(TravelersBackpackTacData::ammoInventory)
+			ItemStack.OPTIONAL_CODEC.listOf().fieldOf("ammo_inventory").forGetter(TravelersBackpackTacData::ammoInventory)
 	).apply(instance, TravelersBackpackTacData::new));
 
 	/**
@@ -40,7 +40,7 @@ public record TravelersBackpackTacData(boolean upgradedToTac, List<ItemStack> am
 	 */
 	public static final StreamCodec<RegistryFriendlyByteBuf, TravelersBackpackTacData> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.BOOL, TravelersBackpackTacData::upgradedToTac,
-			ItemStack.LIST_STREAM_CODEC, TravelersBackpackTacData::ammoInventory,
+			ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()), TravelersBackpackTacData::ammoInventory,
 			TravelersBackpackTacData::new
 	);
 }

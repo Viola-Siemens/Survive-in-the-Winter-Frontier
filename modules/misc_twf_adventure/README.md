@@ -21,8 +21,8 @@ gradlew :misc_twf_adventure:data                # 数据生成到 src/generated/
 - **Sona 已由循声模块 H 整体替代**：`MonsterEggBlockEntity` 删除 `EXPOSURE`/`CAMOUFLAGE` 轮询，改为由 `event/MonsterEggHearingHandler` 监听 `NoiseEmitEvent.Post`，按噪声 `strength` 映射为听声等级（`>=0.9→3`、`>=0.6→2`、否则 1）并衰减；怪物蛋破壳判定与动画广播（`PacketDistributor`）保留。
 - **GameStages 门槛移除**：`MutantPotionCauldronBlock#hasStageToCovert` 恒 `true`（`net.darkhax.gamestages` 依赖删除）。
 - **TaC → Superb Warfare**：全模块 `com.tacz` Java 引用为 0；战利品表按 `docs/M4_TACZ_TO_SW_MAP.md` 改写（`tacz:m4a1 → superbwarfare:m_4`，16 口径 → 5 类 SW 弹药，弹药箱合并为 5 条，移除 TaC 枪械 NBT）。
-- **背包弹药槽（决策 D-A）**：`BackpackAmmoHandler` 直接读写背包物品的 `TRAVELERS_BACKPACK_TAC_DATA` 数据组件（9 格，只接受 `AmmoSupplierItem`/`AmmoBoxItem`），原先两个 NBT mixin 与 `IAmmoBackpack` 已删除；`common/compat/superbwarfare/BackpackAmmoFeeder` 在 `ShootEvent.Pre`/`ReloadEvent.Pre` 把槽内弹药结算进 `PlayerVariable.ammo`（受 `Ammo#getLimit()` 上限约束）。
-- **Travelers Backpack 1.21 API**：`BackpackWrapper` 统一承载状态；菜单改为继承 `BackpackBaseMenu`（`AbstractTravelersBackpackTacMenu`），物品/方块实体菜单分别用 `screenId+index`、`screenId+BlockPos` 解析；`TacButton` 注入 `BackpackScreen#initButtons` 尾部（`TravelersBackpackScreenMixin`）。
+- **背包弹药槽（决策 D-A）**：`BackpackAmmoHandler` 通过 `BackpackWrapper#setDataAndSync` 读写背包物品的 `TRAVELERS_BACKPACK_TAC_DATA` 数据组件（9 格，只接受 `AmmoSupplierItem`/`AmmoBoxItem`），原先两个 NBT mixin 与 `IAmmoBackpack` 已删除；`common/compat/superbwarfare/BackpackAmmoFeeder` 在 `ShootEvent.Pre`/`ReloadEvent.Pre` 把槽内弹药结算进 `PlayerVariable.ammo`（受 `Ammo#getLimit()` 上限约束）。
+- **Travelers Backpack 1.21 API**：`BackpackWrapper` 统一承载状态；TAC 弹药槽菜单继承 `AbstractBackpackMenu` 并自行实现 `addSlots()`（只加 9 格弹药槽 + 玩家物品栏，与 1.18.2 界面一致），物品/方块实体菜单分别用 `screenId+index`、`screenId+BlockPos` 解析；`TacButton` 注入 `BackpackScreen#initButtons` 尾部（`TravelersBackpackScreenMixin`）。
 - **世界生成**：删除 4 个 1.18 动态注册表类（`MISCTWFConfiguredFeatures/PlacedFeatures/ConfiguredStructures/StructureSets`），改为数据驱动；`worldgen/configured_feature|placed_feature/monster_egg.json` 保留，并新增 `worldgen/structure|structure_set/boss_lair.json`（`type: misc_twf:boss_lair`、`biomes: #misc_twf:has_structure/boss_lair`、`spacing 40 / separation 12`）。
 - **数据路径现代化**：`forge/loot_modifiers` → `neoforge/loot_modifiers`；`forge/tags/{blocks,items}` → `{block,item}`；`minecraft/tags/{blocks,items}` 单数化；`crops/seeds` 迁 `c:`；`forge/biome_modifier` → `neoforge/biome_modifier`。
 - **缺依赖清理**：`hunger_reworked`（本地无缓存）不与 `justlevelingfork` 引入；`MISCTWFSkills` 保持注释状态，`MISCTWFAttributes` 仅保留原生 `misc_twf:gun_mastery`。
@@ -32,8 +32,8 @@ gradlew :misc_twf_adventure:data                # 数据生成到 src/generated/
 
 ## 待办与风险（需实机验证）
 
-1. **弹药持久化**：物品形态依赖 TB 把 `BackpackWrapper` 的 stack 写回物品、方块实体形态依赖 `BackpackBlockEntity` 写回；两条路径都需进游戏核对（`BackpackAmmoHandler#onContentsChanged` 已留 TODO）。
-2. **TAC 界面视觉**：`TravelersBackpackTacScreen` 仍是 176×144 自定义背景，与 TB 原生 `BackpackScreen` 的滚动/行高未合并，弹药槽位置需微调。
+1. **弹药持久化**：写入走 `BackpackWrapper#setDataAndSync`（物品/穿戴同步到使用者，方块实体标脏后由 BE 写回 NBT），仍需进游戏核对三种形态的存取与切换界面后的数据一致性。
+2. **TAC 界面视觉**：`TravelersBackpackTacScreen` 仍是 176×144 自定义背景，弹药槽（`y=17`）与玩家物品栏（`y=61/119`）沿用 1.18.2 坐标，需实机确认与背景贴图对齐。
 3. **装饰方块注册**：已按 blockstate/loot/物品模型证据补齐 41 个（`MISCTWFBlocks` 共 44 个）；仍无 Java 类的 16 个旧 id（`blood`、`blood_block`、`flesh_and_blood_*`、`infected_*`、`intestine`）与 `magazine_556`、`m4a1_carbine_alternative` 的资源目前悬空，待确认是删除资源还是补实现。
 4. **Boss 巢穴生成**：数据入口已补，但 `BossLairFeature/BossLairPieces` 的生成逻辑需要实机确认（1.18→1.21 结构 API 变化较大）。
 5. **技能系统**：`strong_stomach`/`gun_mastery` 的技能解锁依赖已移除（原依赖 hunger reworked 属性），当前仅保留 `gun_mastery` 属性；是否启用技能系统待定。

@@ -5,6 +5,7 @@ import com.hexagram2021.misc_twf_adventure.common.menu.BackpackAmmoHandler;
 import com.hexagram2021.misc_twf_adventure.common.menu.container.TravelersBackpackTacContainer;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.tiviacz.travelersbackpack.blockentity.BackpackBlockEntity;
 import com.tiviacz.travelersbackpack.inventory.BackpackContainer;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
@@ -96,18 +97,36 @@ public class ServerboundOpenTacBackpackPacket implements CustomPacketPayload, IM
 				if(!BackpackAmmoHandler.canStoreAmmo(wrapper)) {
 					return;
 				}
-				MenuProvider provider = this.screenId == Reference.BLOCK_ENTITY_SCREEN_ID
-						? new TravelersBackpackTacContainer(wrapper, this.screenId, this.blockPos.orElse(null), -1)
-						: new TravelersBackpackTacContainer(wrapper, this.screenId, null, wrapper.getBackpackSlotIndex());
+				MenuProvider provider = this.screenId == Reference.BLOCK_ENTITY_SCREEN_ID ?
+						new TravelersBackpackTacContainer(wrapper, this.screenId, this.blockPos.orElse(null), -1) :
+						new TravelersBackpackTacContainer(wrapper, this.screenId, null, wrapper.getBackpackSlotIndex());
 				// 菜单提供者会把「界面 ID + 位置/索引」写入客户端数据喵~
 				serverPlayer.openMenu(provider);
-			} else if(this.type == TYPE_TAC_SLOT_TO_BACKPACK
-					&& serverPlayer.containerMenu instanceof AbstractTravelersBackpackTacMenu menu) {
-				BackpackWrapper wrapper = menu.getWrapper();
-				BackpackContainer.openBackpack(serverPlayer, wrapper.getBackpackStack(),
-						wrapper.getScreenID(), wrapper.getBackpackSlotIndex());
+			} else if(this.type == TYPE_TAC_SLOT_TO_BACKPACK && serverPlayer.containerMenu instanceof AbstractTravelersBackpackTacMenu menu) {
+				this.reopenBackpack(serverPlayer, menu.getWrapper());
 			}
 		});
+	}
+
+	/**
+	 * 从 TAC 弹药槽界面切回旅行背包主界面喵~
+	 *
+	 * <p>方块实体形态必须重新打开方块实体自身的菜单：{@code BackpackContainer} 只会创建
+	 * 物品形态的菜单，用它打开放置状态的背包会得到一个指向手上物品的空背包喵~</p>
+	 *
+	 * @param player  发起切换的玩家喵~
+	 * @param wrapper 背包状态喵~
+	 */
+	private void reopenBackpack(ServerPlayer player, BackpackWrapper wrapper) {
+		if(wrapper.getScreenID() == Reference.BLOCK_ENTITY_SCREEN_ID) {
+			BlockPos pos = wrapper.getBackpackPos();
+			// 此刻玩家仍挂在背包的使用者列表里，不能走 preventMultiplePlayersAccess 的检查，直接开菜单喵~
+			if(pos != null && player.level().getBlockEntity(pos) instanceof BackpackBlockEntity blockEntity) {
+				player.openMenu(blockEntity, buffer -> buffer.writeInt(-1).writeBlockPos(pos));
+			}
+			return;
+		}
+		BackpackContainer.openBackpack(player, wrapper.getBackpackStack(), wrapper.getScreenID(), wrapper.getBackpackSlotIndex());
 	}
 
 	@Override
