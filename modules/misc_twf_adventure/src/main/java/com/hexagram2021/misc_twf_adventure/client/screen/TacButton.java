@@ -25,22 +25,28 @@ import static com.hexagram2021.misc_twf_adventure.MiscTwfAdventure.CONTENT_NAMES
 public class TacButton extends Button {
 	private static final ResourceLocation EXTRAS_TAC_TRAVELERS_BACKPACK = ResourceLocation.fromNamespaceAndPath(CONTENT_NAMESPACE, "textures/gui/container/travelers_backpack_tac.png");
 
+	private static final int WIDTH = 18;
+	private static final int HEIGHT = 18;
+
 	/**
 	 * 构造按钮喵~
 	 *
 	 * @param screen 背包界面喵~
+	 * @param xOffset 按钮水平偏移喵~
 	 */
-	public TacButton(BackpackScreen screen) {
-		super(screen, screen.getWidthAdditions() + 129, screen.getMiddleBar(), 18, 18);
+	public TacButton(BackpackScreen screen, int xOffset) {
+		super(screen, screen.getWidthAdditions() + 145 - xOffset, screen.getMiddleBar(), 12, 12);
 	}
 
 	@Override
 	public void render(GuiGraphics transform, int mouseX, int mouseY, float partialTicks) {
 		if(BackpackAmmoHandler.canStoreAmmo(this.screen.getWrapper())) {
+			int x = this.screen.getGuiLeft() + this.x;
+			int y = this.screen.getGuiTop() + this.y;
 			if(this.inButton(mouseX, mouseY)) {
-				transform.blit(EXTRAS_TAC_TRAVELERS_BACKPACK, this.screen.getGuiLeft() + this.x, this.screen.getGuiTop() + this.y, 19, 0, this.width, this.height);
+				transform.blit(EXTRAS_TAC_TRAVELERS_BACKPACK, x, y, this.width, this.height, 19, 0, WIDTH, HEIGHT, 256, 256);
 			} else {
-				transform.blit(EXTRAS_TAC_TRAVELERS_BACKPACK, this.screen.getGuiLeft() + this.x, this.screen.getGuiTop() + this.y, 0, 0, this.width, this.height);
+				transform.blit(EXTRAS_TAC_TRAVELERS_BACKPACK, x, y, this.width, this.height, 0, 0, WIDTH, HEIGHT, 256, 256);
 			}
 		}
 	}

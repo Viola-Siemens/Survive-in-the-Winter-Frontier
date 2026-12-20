@@ -32,9 +32,9 @@ public abstract class AbstractTravelersBackpackTacMenu extends AbstractBackpackM
 	/** 弹药槽的纵坐标喵~ */
 	private static final int AMMO_SLOT_Y = 17;
 	/** 玩家物品栏第一行的纵坐标喵~ */
-	private static final int PLAYER_INV_Y = 61;
+	private static final int PLAYER_INV_Y = 62;
 	/** 玩家快捷栏的纵坐标喵~ */
-	private static final int PLAYER_HOT_Y = 119;
+	private static final int PLAYER_HOT_Y = 120;
 	/** 单个槽位的边长（含间距）喵~ */
 	private static final int SLOT_SIZE = 18;
 
